@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Vaisseaux Star Citizen</title>
+  <style>
+    :root {
+      --bg: #06070d;
+      --panel: #0e1220;
+      --accent: #4fd1c5;
+      --accent-2: #7f5af0;
+      --text: #e8ecf3;
+      --muted: #8da0b3;
+      --danger: #f25f5c;
+      --success: #7ae582;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 20% 20%, rgba(79, 209, 197, 0.08), transparent 25%),
+                  radial-gradient(circle at 80% 10%, rgba(127, 90, 240, 0.08), transparent 20%),
+                  radial-gradient(circle at 50% 80%, rgba(250, 197, 99, 0.12), transparent 30%),
+                  var(--bg);
+      color: var(--text);
+      font-family: "Eurostile", "Bank Gothic", "Bahnschrift", "Segoe UI", sans-serif;
+      padding: 24px;
+    }
+
+    .shell {
+      width: min(1100px, 100%);
+      background: linear-gradient(145deg, rgba(255,255,255,0.02), rgba(255,255,255,0.0));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      font-size: clamp(22px, 3vw, 32px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 span {
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(79, 209, 197, 0.15);
+      color: var(--accent);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+    }
+
+    .scoreboard {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .scoreboard strong {
+      color: var(--text);
+      font-size: 18px;
+      margin-left: 6px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .image-frame {
+      position: relative;
+      padding: 12px;
+      background: linear-gradient(135deg, rgba(127, 90, 240, 0.14), rgba(79, 209, 197, 0.14));
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.04);
+      min-height: 320px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .image-frame::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+      border-radius: 8px;
+      object-fit: cover;
+      background: rgba(0,0,0,0.2);
+      filter: saturate(1.05);
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: #0a0d17;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 14px 16px;
+      font-size: 16px;
+      outline: none;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 209, 197, 0.15);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--accent), #5eead4);
+      min-width: 120px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px rgba(79, 209, 197, 0.35);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .ghost {
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      min-width: auto;
+    }
+
+    .feedback {
+      font-size: 15px;
+      min-height: 24px;
+    }
+
+    .feedback.success {
+      color: var(--success);
+    }
+
+    .feedback.error {
+      color: var(--danger);
+    }
+
+    .answer-reveal {
+      background: rgba(242, 95, 92, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(242, 95, 92, 0.35);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: none;
+      font-size: 14px;
+    }
+
+    .answer-reveal.active {
+      display: block;
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .panel {
+        grid-template-columns: 1fr;
+      }
+
+      .image-frame {
+        min-height: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <h1>Star Citizen Quiz <span>50+</span></h1>
+      <div class="scoreboard" aria-live="polite">
+        <div>Score<strong id="score">0</strong></div>
+        <div>Streak<strong id="streak">0</strong></div>
+        <div>Meilleur streak<strong id="best">0</strong></div>
+        <div>Vaisseau<strong id="counter">1/50</strong></div>
+      </div>
+    </header>
+
+    <div class="panel">
+      <div class="image-frame">
+        <img id="ship-image" src="" alt="Vaisseau mystère" loading="lazy">
+      </div>
+
+      <form class="controls" id="guess-form">
+        <div>
+          <label for="guess">Nom du vaisseau (pas la marque)</label>
+          <input autocomplete="off" id="guess" name="guess" placeholder="Ex: Carrack" type="text" required>
+          <p class="helper">Entrée pour valider. Si c'est faux, tous les points retombent à 0.</p>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submit-btn">Valider</button>
+          <button type="button" class="ghost" id="skip-btn">Passer</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+        <div class="answer-reveal" id="reveal"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const ships = [
+      { name: "Carrack", image: "images/carrack.jpg" },
+      { name: "Caterpillar", image: "images/caterpillar.jpg" },
+      { name: "Cutlass Black", image: "images/cutlass-black.jpg" },
+      { name: "Cutlass Red", image: "images/cutlass-red.jpg" },
+      { name: "Cutlass Steel", image: "images/cutlass-steel.jpg" },
+      { name: "Vanguard Warden", image: "images/vanguard-warden.jpg" },
+      { name: "Vanguard Harbinger", image: "images/vanguard-harbinger.jpg" },
+      { name: "Vanguard Sentinel", image: "images/vanguard-sentinel.jpg" },
+      { name: "Hornet F7C", image: "images/hornet-f7c.jpg" },
+      { name: "Hornet Ghost", image: "images/hornet-ghost.jpg" },
+      { name: "Hornet Super Hornet", image: "images/hornet-super.jpg" },
+      { name: "Hornet Tracker", image: "images/hornet-tracker.jpg" },
+      { name: "Avenger Titan", image: "images/avenger-titan.jpg" },
+      { name: "Avenger Stalker", image: "images/avenger-stalker.jpg" },
+      { name: "Avenger Warlock", image: "images/avenger-warlock.jpg" },
+      { name: "Gladius", image: "images/gladius.jpg" },
+      { name: "Sabre", image: "images/sabre.jpg" },
+      { name: "Sabre Comet", image: "images/sabre-comet.jpg" },
+      { name: "Prospector", image: "images/prospector.jpg" },
+      { name: "Reclaimer", image: "images/reclaimer.jpg" },
+      { name: "Constellation Andromeda", image: "images/constellation-andromeda.jpg" },
+      { name: "Constellation Aquila", image: "images/constellation-aquila.jpg" },
+      { name: "Constellation Phoenix", image: "images/constellation-phoenix.jpg" },
+      { name: "Constellation Taurus", image: "images/constellation-taurus.jpg" },
+      { name: "Mercury Star Runner", image: "images/mercury-star-runner.jpg" },
+      { name: "600i Explorer", image: "images/600i-explorer.jpg" },
+      { name: "600i Touring", image: "images/600i-touring.jpg" },
+      { name: "Hammerhead", image: "images/hammerhead.jpg" },
+      { name: "Mole", image: "images/mole.jpg" },
+      { name: "Scorpius", image: "images/scorpius.jpg" },
+      { name: "Scorpius Antares", image: "images/scorpius-antares.jpg" },
+      { name: "Nova Tank", image: "images/nova-tank.jpg" },
+      { name: "Prowler", image: "images/prowler.jpg" },
+      { name: "Ares Ion", image: "images/ares-ion.jpg" },
+      { name: "Ares Inferno", image: "images/ares-inferno.jpg" },
+      { name: "Eclipse", image: "images/eclipse.jpg" },
+      { name: "Razor", image: "images/razor.jpg" },
+      { name: "Razor LX", image: "images/razor-lx.jpg" },
+      { name: "Razor EX", image: "images/razor-ex.jpg" },
+      { name: "Arrow", image: "images/arrow.jpg" },
+      { name: "Redeemer", image: "images/redeemer.jpg" },
+      { name: "Valkyrie", image: "images/valkyrie.jpg" },
+      { name: "Hurricane", image: "images/hurricane.jpg" },
+      { name: "Reliant Kore", image: "images/reliant-kore.jpg" },
+      { name: "Reliant Tana", image: "images/reliant-tana.jpg" },
+      { name: "Reliant Sen", image: "images/reliant-sen.jpg" },
+      { name: "Reliant Mako", image: "images/reliant-mako.jpg" },
+      { name: "890 Jump", image: "images/890-jump.jpg" },
+      { name: "Blade", image: "images/blade.jpg" },
+      { name: "Glaive", image: "images/glaive.jpg" },
+      { name: "Khartu-al", image: "images/khartu-al.jpg" }
+    ];
+
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const bestEl = document.getElementById("best");
+    const counterEl = document.getElementById("counter");
+    const imageEl = document.getElementById("ship-image");
+    const form = document.getElementById("guess-form");
+    const guessInput = document.getElementById("guess");
+    const feedbackEl = document.getElementById("feedback");
+    const revealEl = document.getElementById("reveal");
+    const skipBtn = document.getElementById("skip-btn");
+    const submitBtn = document.getElementById("submit-btn");
+
+    let order = shuffle([...ships]);
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let best = 0;
+    let lock = false;
+
+    function shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
+    function normalize(text) {
+      return text
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "");
+    }
+
+    function setShip(index) {
+      const ship = order[index];
+      imageEl.src = ship.image;
+      imageEl.alt = `Devinez le vaisseau: ${ship.name}`;
+      guessInput.value = "";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      revealEl.classList.remove("active");
+      revealEl.textContent = "";
+      submitBtn.disabled = false;
+      lock = false;
+      counterEl.textContent = `${index + 1}/${ships.length}`;
+      guessInput.focus();
+    }
+
+    function updateScoreboard() {
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      bestEl.textContent = best;
+    }
+
+    function nextShip() {
+      currentIndex++;
+      if (currentIndex >= order.length) {
+        order = shuffle([...ships]);
+        currentIndex = 0;
+      }
+      setShip(currentIndex);
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (lock) return;
+
+      const guess = normalize(guessInput.value);
+      const answer = normalize(order[currentIndex].name);
+
+      if (!guess) {
+        feedbackEl.textContent = "Tape au moins un nom avant de valider.";
+        feedbackEl.className = "feedback error";
+        return;
+      }
+
+      if (guess === answer) {
+        streak += 1;
+        best = Math.max(best, streak);
+        const gained = 10 * streak;
+        score += gained;
+        feedbackEl.textContent = `Bravo ! +${gained} points. Streak x${streak}.`;
+        feedbackEl.className = "feedback success";
+        updateScoreboard();
+        lock = true;
+        setTimeout(nextShip, 900);
+      } else {
+        streak = 0;
+        score = 0;
+        feedbackEl.textContent = "Raté ! Tous les points retombent.";
+        feedbackEl.className = "feedback error";
+        revealEl.textContent = `Réponse : ${order[currentIndex].name}`;
+        revealEl.classList.add("active");
+        updateScoreboard();
+        lock = true;
+        submitBtn.disabled = true;
+      }
+    });
+
+    skipBtn.addEventListener("click", () => {
+      streak = 0;
+      feedbackEl.textContent = "Passé. Streak remis à 0.";
+      feedbackEl.className = "feedback";
+      updateScoreboard();
+      nextShip();
+    });
+
+    imageEl.addEventListener("error", () => {
+      imageEl.src = "";
+      imageEl.alt = "Ajoute une image dans /images pour ce vaisseau.";
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && lock && submitBtn.disabled) {
+        event.preventDefault();
+        lock = false;
+        submitBtn.disabled = false;
+        nextShip();
+      }
+    });
+
+    setShip(currentIndex);
+    updateScoreboard();
+  </script>
+</body>
+</html>
